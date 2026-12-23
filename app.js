@@ -2478,6 +2478,29 @@ function fastPollTick(){
 }
 try { document.addEventListener('visibilitychange', function(){ try { if (!document.hidden) fastPollTick(); } catch(e){} }); } catch(e){}
 
+/* إعادة مزامنة كاملة: كل 45 ثانية + أول ما التطبيق يرجع للشاشة.
+   لو البولينج التزايدي فاته أي رسالة (نت قطع، التطبيق كان في الخلفية، id اتخطى)،
+   دي بترجع آخر 60 رسالة وتدمجهم — يعني الرسايل بتظهر في مدة أقصاها 45 ثانية. */
+function fullResync(){
+  try {
+    if (!hasNative('rpc')) return;
+    if (typeof document.hidden !== 'undefined' && document.hidden) return;
+    if (!(CLI.state === 'active' || CLI.state === 'offline')) return;
+    var r = null;
+    try { r = jrpc('fetch_messages', JSON.stringify({ p_after: 0, p_limit: 60 })); } catch(e){ return; }
+    if (!r || !r.length) return;
+    var by = groupByChat(r), added = 0;
+    Object.keys(by).forEach(function(c){ added += mergeMsgs(c, by[c]); });
+    if (!added) return;
+    cacheSave();
+    var open = curChat();
+    if (by[open]){ if (!appendMsgs(open, by[open])) render(); }
+  } catch(e){}
+}
+try { setInterval(function(){ try { fullResync(); } catch(e){} }, 45000); } catch(e){}
+try { document.addEventListener('visibilitychange', function(){ try { if (!document.hidden) setTimeout(fullResync, 400); } catch(e){} }); } catch(e){}
+try { window.addEventListener('focus', function(){ try { fullResync(); } catch(e){} }); } catch(e){}
+
 function renderChat(v){
   if (CHAT === 'settings'){ renderSettings(v); return; }
   if (CHAT === 'admin'){ renderAdmin(v, el('div','card')); return; }
