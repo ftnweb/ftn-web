@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ftn</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* شاشة التحميل: لوجو وسبينر والكلمة في نص الشاشة بالظبط */
+  #boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+    background:#0B1F1C;color:#E9F1F0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    text-align:center;-webkit-tap-highlight-color:transparent}
+  #boot .bwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;width:100%}
+  #boot .blogo{font-size:34px;font-weight:800;letter-spacing:1.5px;color:#fff;line-height:1}
+  #boot .bsub{font-size:11.5px;color:#8FB7AC;letter-spacing:3px;margin-top:7px}
+  #boot .bspin{width:34px;height:34px;margin:26px auto 16px;border-radius:50%;
+    border:3px solid rgba(255,255,255,.14);border-top-color:#1FB980;animation:bspin .9s linear infinite}
+  @keyframes bspin{to{transform:rotate(360deg)}}
+  #boot .btxt{font-size:13.5px;color:#9FC3B9;text-align:center;line-height:1.7;max-width:86vw;word-break:break-word;margin:0 auto}
+  #boot.err .bspin{display:none}
+  #boot.err .btxt{color:#FFC46B;font-size:12.5px;text-align:center;white-space:pre-wrap;margin-top:20px;direction:rtl;unicode-bidi:plaintext;padding:0 6px;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<main id="view"></main>
+<div id="bottombar"></div>
+<div id="boot"><div class="bwrap"><div class="blogo">Ftn</div><div class="bsub">fabric</div><div class="bspin"></div><div class="btxt" id="boottxt">جاري التحميل…</div></div></div>
+<script>
+window.onerror = function(m,s,l,c){ var d=document.getElementById('boot'); var t=document.getElementById('boottxt'); if(d){ d.style.display='flex'; d.className='err'; } if(t){ t.textContent='خطأ: '+m+' ('+l+':'+c+')'; } try{ if(window.Native && window.Native.jsLog) window.Native.jsLog('onerror: '+m+' ('+l+':'+c+')'); }catch(x){} return false; };
+window.addEventListener('unhandledrejection', function(ev){ var d=document.getElementById('boot'); var t=document.getElementById('boottxt'); if(d){ d.style.display='flex'; d.className='err'; } if(t){ t.textContent='خطأ: '+(ev.reason && (ev.reason.message||ev.reason)); } });
+</script>
+<script>
+(function(){
+  var bases = [];
+  try { if (window.Native && window.Native.nsfwBase){ var b0 = window.Native.nsfwBase(); if (b0) bases.push(b0); } } catch(e){}
+  ['nsfw/', 'file:///android_asset/nsfw/', '../nsfw/'].forEach(function(b){ if (bases.indexOf(b) < 0) bases.push(b); });
+  function add(src, cb){ var s=document.createElement('script'); s.src=src; s.onload=function(){cb(true);}; s.onerror=function(){cb(false);}; document.head.appendChild(s); }
+  function tryBase(i){
+    if (i >= bases.length) return;
+    add(bases[i]+'tf.min.js', function(ok1){
+      if (!ok1) return tryBase(i+1);
+      add(bases[i]+'nsfwjs.min.js', function(ok2){
+        if (!ok2) return tryBase(i+1);
+        window.__NSFW_BASE = bases[i];
+      });
+    });
+  }
+  tryBase(0);
+})();
+</script>
+<script src="bridge.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

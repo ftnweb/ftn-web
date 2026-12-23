@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>player</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p,#p iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<div id="p"></div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var VID = (q.get('v') || '').trim();
+  var START = parseInt(q.get('t') || '0', 10) || 0;
+  var done = false;
+  function post(o){ try { parent.postMessage(o, '*'); } catch(e){} }
+  if (!/^[A-Za-z0-9_-]{6,20}$/.test(VID)){ post({src:'ftnplayer', type:'error', code:-1}); return; }
+  window.onYouTubeIframeAPIReady = function(){
+    new YT.Player('p', {
+      videoId: VID,
+      playerVars: { autoplay:1, playsinline:1, rel:0, modestbranding:1, start:START,
+                    origin: location.origin, enablejsapi:1 },
+      events: {
+        onReady: function(e){ done = true; post({src:'ftnplayer', type:'ready'}); try { e.target.playVideo(); } catch(x){} },
+        onStateChange: function(e){ post({src:'ftnplayer', type:'state', data:e.data}); },
+        onError: function(e){ done = true; post({src:'ftnplayer', type:'error', code:e.data}); }
+      }
+    });
+  };
+  var s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = function(){ post({src:'ftnplayer', type:'error', code:-2}); };
+  document.head.appendChild(s);
+  setTimeout(function(){ if (!done) post({src:'ftnplayer', type:'error', code:-3}); }, 15000);
+})();
+</script>
+</body>
+</html>
