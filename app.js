@@ -525,11 +525,13 @@ function roleOf(id){
 function roleColor(role){
   if (role === 'admin') return '#F2B544';
   if (role === 'moderator') return '#00C2B2';
+  if (role === 'bot') return '#A78BFA';
   return '';
 }
 function roleBadge(role){
   if (role === 'admin'){ var a = el('span','badge admin','أدمن'); return a; }
   if (role === 'moderator'){ var m = el('span','badge mod','مشرف'); return m; }
+  if (role === 'bot'){ var b = el('span','badge bot','آلي'); b.title = 'حساب آلي'; return b; }
   return null;
 }
 function coinChip(){
@@ -1591,6 +1593,7 @@ function memDropFill(){
     r.appendChild(av);
     var nm = el('div','mname', m.name + (m.id === myId() ? ' · إنت' : ''));
     r.appendChild(nm);
+    var rbb = roleBadge(m.role); if (rbb) r.appendChild(rbb);
     var on = onlineOf(m.id);
     var st = el('div','mstat' + (on ? ' on' : ''), m.role === 'admin' ? (on ? 'أدمن · متصل' : 'أدمن') : (on ? 'متصل' : 'مش متصل'));
     r.appendChild(st);
@@ -2913,6 +2916,7 @@ function roomBansSheet(r){
 function memberSheet(m){
   var rows = [];
   var adm = isAdminU();
+  var isBot = (m.role === 'bot');
   rows.push({ label: 'إرسال رسالة خاصة', on: function(){ openDm(m.id); } });
   if (m.status === 'banned'){
     if (can('ban')) rows.push({ label: 'فك الحظر', on: function(){ native('unban', m.id); setTimeout(refreshHost, 500); } });
@@ -2942,7 +2946,8 @@ function memberSheet(m){
     }
     if (can('remove')) rows.push({ label: 'طرد', danger: true, on: function(){ native('remove', m.id); setTimeout(refreshHost, 500); } });
   }
-  sheet(m.name, rows);
+  if (isBot) rows.unshift({ label: 'حساب آلي — بيرد تلقائيًا', on: function(){} });
+  sheet(m.name + (isBot ? ' · آلي' : ''), rows);
 }
 
 /* شيت الصلاحيات: الأدمن بس (شيك بوكس + حفظ) */

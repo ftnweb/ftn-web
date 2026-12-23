@@ -632,3 +632,6 @@ body.radio-on .composer{margin-bottom:var(--rbar,0px)}
   body.rv-on .composer{padding-right:calc(42% + 22px)}
   body.rv-on main#view{padding-bottom:calc(58px + 132px + env(safe-area-inset-bottom))}
 }
+
+/* شارة الحساب الآلي */
+.badge.bot{background:rgba(167,139,250,.16);color:#A78BFA;border:1px solid rgba(167,139,250,.38);font-weight:700;letter-spacing:0}
